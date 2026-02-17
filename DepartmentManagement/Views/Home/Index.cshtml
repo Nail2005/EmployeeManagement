@@ -1,0 +1,186 @@
+﻿@using DepartmentManagement.ViewModel
+@model HomeViewModel
+
+
+<!DOCTYPE html>
+<html lang="az">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HR Dashboard - Sadə və Səliqəli</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary-color: #4e73df;
+            --bg-color: #f8f9fc;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: #333;
+        }
+
+        .main-card {
+            border: none;
+            border-radius: 10px;
+            box-shadow: 0 0.15rem 1.75rem 0 rgba(58, 59, 69, 0.1);
+            margin-bottom: 24px;
+            background: white;
+        }
+
+        .card-header {
+            background-color: #f8f9fa;
+            border-bottom: 1px solid #e3e6f0;
+            font-weight: bold;
+            color: var(--primary-color);
+            border-radius: 10px 10px 0 0 !important;
+        }
+
+        .announcement-bar {
+            background: linear-gradient(90deg, #4e73df 0%, #224abe 100%);
+            color: white;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 25px;
+        }
+
+        .status-badge {
+            font-size: 0.8rem;
+            padding: 5px 10px;
+            border-radius: 20px;
+        }
+
+        .list-group-item {
+            border-left: none;
+            border-right: none;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .btn-add {
+            background-color: var(--primary-color);
+            color: white;
+            transition: 0.3s;
+        }
+
+            .btn-add:hover {
+                background-color: #2e59d9;
+                color: white;
+            }
+    </style>
+</head>
+<body>
+
+    <div class="container py-4">
+
+        <div class="announcement-bar shadow-sm d-flex align-items-center justify-content-between">
+            <div>
+                <strong>📢 Son Elan:</strong>
+                <span id="latestAnnouncement">Yeni il tədbiri üçün qeydiyyat başladı!</span>
+            </div>
+            <button class="btn btn-sm btn-light" onclick="changeAnnouncement()">Dəyiş</button>
+        </div>
+
+        <div class="row">
+
+            <div class="col-lg-4">
+                <div class="card main-card">
+                    <div class="card-header">Departamentlər</div>
+                    <ul class="list-group list-group-flush">
+                        @foreach (var item in Model.Departments)
+                        {
+                            <li class="list-group-item">@item.Name<span class="badge bg-primary">@item.Count</span></li>
+                        }
+                    </ul>
+                </div>
+
+                <div class="card main-card">
+                    <div class="card-header bg-success text-white">Aktiv Vakansiyalar</div>
+                    <div class="card-body p-2">
+                        <div class="p-2 border-bottom">
+                            @foreach (var item in Model.Vacancies)
+                            {
+                                <h6 class="mb-0">@item.Title</h6>
+                                <small class="text-muted">@item.Description</small>
+                            }
+
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-8">
+                <div class="card main-card">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <span>İşçi Siyahısı</span>
+                        <button class="btn btn-sm btn-add" onclick="addNewRow()">+ Yeni İşçi</button>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Ad Soyad</th>
+                                    <th>Vəzifə</th>
+                                    <th>Maaş</th>
+                                    <th>Status</th>
+                                    <th>Hərəkət</th>
+                                </tr>
+                            </thead>
+                            <tbody id="employeeTable">
+                                @foreach (var item in Model.Employees)
+                                {
+                                    <tr>
+                                        <td><strong>@item.Name</strong></td>
+                                        <td>@item.Profession</td>
+                                        <td>@item.Price AZN</td>
+                                        <td><span class="badge bg-success status-badge">@item.Status</span></td>
+                                        <td><button class="btn btn-sm btn-outline-danger" onclick="deleteRow(this)">Sil</button></td>
+                                    </tr>
+                                }
+
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // Yeni işçi sətiri əlavə etmək
+        function addNewRow() {
+            const table = document.getElementById("employeeTable");
+            const row = table.insertRow();
+            row.innerHTML = `
+                <td><strong>Yeni İşçi</strong></td>
+                <td>Təyin edilməyib</td>
+                <td>0 AZN</td>
+                <td><span class="badge bg-secondary status-badge">Gözləmədə</span></td>
+                <td><button class="btn btn-sm btn-outline-danger" onclick="deleteRow(this)">Sil</button></td>
+            `;
+        }
+
+        // Sətiri silmək
+        function deleteRow(btn) {
+            if(confirm("Bu qeydi silmək istədiyinizə əminsiniz?")) {
+                const row = btn.parentNode.parentNode;
+                row.parentNode.removeChild(row);
+            }
+        }
+
+        // Elanı dəyişmək
+        function changeAnnouncement() {
+            const elan = document.getElementById("latestAnnouncement");
+            elan.innerText = "Sistem yeniləməsi səbəbindən şənbə günü giriş məhdud olacaq.";
+            elan.style.fontWeight = "bold";
+        }
+    </script>
+
+</body>
+</html>
